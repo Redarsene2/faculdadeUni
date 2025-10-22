@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edição de Aluno</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h1>Formulário de Edição de Aluno</h1>
+            <a th:href="@{/alunos/listar}" class="btn btn-info">Ver Lista de Alunos</a>
+        </div>
+        <div class="card-body">
+            <!-- Action aponta para o método 'atualizar' do controller -->
+            <form th:action="@{/alunos/atualizar/{id}(id=${alunoDTO.matricula})}" th:object="${alunoDTO}" method="post">
+                
+                <!-- Fieldset: Dados Pessoais com Validação -->
+                <fieldset class="border p-3 mb-3">
+                    <legend class="float-none w-auto p-2 fs-5">Dados Pessoais</legend>
+                    <div class="mb-3">
+                        <label for="matricula" class="form-label">Matrícula:</label>
+                        <input type="text" id="matricula" th:field="*{matricula}" class="form-control" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome:</label>
+                        <input type="text" id="nome" th:field="*{nome}" class="form-control" required>
+                        <div th:if="${#fields.hasErrors('nome')}" class="text-danger mt-1">
+                            <span th:errors="*{nome}"></span>
+                        </div>
+                    </div>
+                </fieldset>
+                
+                <!-- Fieldset: Endereço com Validação -->
+                <fieldset class="border p-3 mb-3">
+                    <legend class="float-none w-auto p-2 fs-5">Endereço</legend>
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="rua" class="form-label">Rua:</label>
+                            <input type="text" id="rua" th:field="*{rua}" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('rua')}" class="text-danger mt-1">
+                                <span th:errors="*{rua}"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="numero" class="form-label">Número:</label>
+                            <input type="number" id="numero" th:field="*{numero}" class="form-control" required>
+                             <div th:if="${#fields.hasErrors('numero')}" class="text-danger mt-1">
+                                <span th:errors="*{numero}"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="complemento" class="form-label">Complemento:</label>
+                        <input type="text" id="complemento" th:field="*{complemento}" class="form-control">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="cep" class="form-label">CEP:</label>
+                            <input type="text" id="cep" th:field="*{cep}" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('cep')}" class="text-danger mt-1">
+                                <span th:errors="*{cep}"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="cidade" class="form-label">Cidade:</label>
+                            <input type="text" id="cidade" th:field="*{cidade}" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('cidade')}" class="text-danger mt-1">
+                                <span th:errors="*{cidade}"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="estado" class="form-label">Estado:</label>
+                            <input type="text" id="estado" th:field="*{estado}" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('estado')}" class="text-danger mt-1">
+                                <span th:errors="*{estado}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+                
+                <!-- Fieldset: Matrícula Acadêmica com toda a lógica de dependência -->
+                <fieldset class="border p-3 mb-3">
+                    <legend class="float-none w-auto p-2 fs-5">Matrícula Acadêmica</legend>
+                    
+                    <div class="mb-3">
+                        <label for="cursoId" class="form-label">1. Selecione o Curso:</label>
+                        <select id="cursoId" th:field="*{cursoId}" class="form-select" required>
+                            <option value="">-- Selecione um curso --</option>
+                            <option th:each="curso : ${listaDeCursos}"
+                                    th:value="${curso.id}"
+                                    th:text="${curso.nome}"></option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('cursoId')}" class="text-danger mt-1">
+                            <span th:errors="*{cursoId}"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="disciplinaId" class="form-label">2. Selecione a Disciplina:</label>
+                        <select id="disciplinaId" th:field="*{disciplinaId}" class="form-select" required disabled>
+                            <option value="">-- Aguardando seleção do curso --</option>
+                        </select>
+                         <div th:if="${#fields.hasErrors('disciplinaId')}" class="text-danger mt-1">
+                            <span th:errors="*{disciplinaId}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="professores" class="form-label">3. Professor(es) da disciplina:</label>
+                        <input type="text" id="professores" class="form-control" readonly placeholder="-- Selecione uma disciplina --">
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                <a th:href="@{/alunos/listar}" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- SCRIPT COMPLETO E ADAPTADO PARA A PÁGINA DE EDIÇÃO -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    
+    // Guarda o ID da disciplina que já está salva no banco para este aluno.
+    // O Thymeleaf vai substituir 'null' pelo valor real (ex: 5) ou manterá null se não houver disciplina.
+    const disciplinaSalvaId = /*[[${alunoDTO.disciplinaId}]]*/ null;
+    
+    /*]]>*/
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const cursoSelect = document.getElementById('cursoId');
+        const disciplinaSelect = document.getElementById('disciplinaId');
+        const professoresInput = document.getElementById('professores'); 
+
+        // Função para carregar as disciplinas de um curso
+        function carregarDisciplinas() {
+            const cursoId = cursoSelect.value;
+
+            disciplinaSelect.innerHTML = '<option value="">-- Carregando... --</option>';
+            disciplinaSelect.disabled = true;
+            professoresInput.value = '';
+            professoresInput.placeholder = '-- Aguardando seleção da disciplina --';
+
+            if (!cursoId) {
+                disciplinaSelect.innerHTML = '<option value="">-- Aguardando seleção do curso --</option>';
+                return;
+            }
+            
+            const contextPath = /*[[@{/}]]*/ '/';
+            fetch(`${contextPath}disciplinas/por-curso/${cursoId}`)
+                .then(response => response.json())
+                .then(data => {
+                    disciplinaSelect.innerHTML = '<option value="">-- Selecione uma disciplina --</option>';
+                    if (data.length > 0) {
+                        data.forEach(disciplina => {
+                            const option = document.createElement('option');
+                            option.value = disciplina.id;
+                            option.text = disciplina.nome;
+                            
+                            // LÓGICA DE PRÉ-SELEÇÃO: Se o ID da disciplina atual for igual ao que veio do banco, marque-a como selecionada.
+                            if (disciplina.id == disciplinaSalvaId) {
+                                option.selected = true;
+                            }
+                            
+                            disciplinaSelect.appendChild(option);
+                        });
+                        
+                        // Após popular, dispara o evento 'change' da disciplina para carregar os professores da disciplina pré-selecionada.
+                        disciplinaSelect.dispatchEvent(new Event('change'));
+                    }
+                    disciplinaSelect.disabled = false;
+                })
+                .catch(error => console.error('Erro ao buscar disciplinas:', error));
+        }
+
+        // Função para carregar os professores de uma disciplina
+        function carregarProfessores() {
+            const disciplinaId = disciplinaSelect.value;
+            professoresInput.value = 'Carregando...';
+
+            if (!disciplinaId) {
+                professoresInput.value = '';
+                professoresInput.placeholder = '-- Selecione uma disciplina --';
+                return;
+            }
+            
+            const contextPath = /*[[@{/}]]*/ '/';
+            fetch(`${contextPath}professores/por-disciplina/${disciplinaId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        const nomesProfessores = data.map(professor => professor.nome).join(', ');
+                        professoresInput.value = nomesProfessores;
+                    } else {
+                        professoresInput.value = 'Nenhum professor associado';
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar professores:', error);
+                    professoresInput.value = 'Erro ao carregar professores';
+                });
+        }
+
+        // Adiciona os "ouvintes" de eventos
+        cursoSelect.addEventListener('change', carregarDisciplinas);
+        disciplinaSelect.addEventListener('change', carregarProfessores);
+        
+        // Chamada inicial: Se um curso já estiver selecionado ao carregar a página (o que sempre acontecerá na edição),
+        // chama a função para carregar as disciplinas dele.
+        if (cursoSelect.value) {
+            carregarDisciplinas();
+        }
+    });
+</script>
+
+</body>
+</html>
